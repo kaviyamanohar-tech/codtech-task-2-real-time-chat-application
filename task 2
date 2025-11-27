@@ -1,0 +1,77 @@
+📄 1. package.json
+{
+  "name": "collab-editor",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}
+
+📄 2. server.js
+const express = require('express');
+const app = express();
+const http = require('http').createServer(app);
+const io = require('socket.io')(http);
+
+app.use(express.static(__dirname));
+
+io.on('connection', socket => {
+    socket.on('text-update', data => {
+        socket.broadcast.emit('text-update', data);
+    });
+});
+
+http.listen(3000, () => console.log("Server running on port 3000"));
+
+📄 3. index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Collaborative Document Editor</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+
+    <style>
+        textarea { width:100%; height:90vh; font-size:18px; padding:10px; }
+        h2 { font-family: Arial; }
+    </style>
+</head>
+<body>
+    <h2>Real-Time Collaborative Editor</h2>
+    <textarea id="editor" placeholder="Start typing..."></textarea>
+</body>
+</html>
+
+📄 4. script.js
+const socket = io();
+const editor = document.getElementById("editor");
+
+editor.addEventListener("input", () => {
+    socket.emit("text-update", editor.value);
+});
+
+socket.on("text-update", data => {
+    editor.value = data;
+});
+
+📄 5. README.md
+ 🚀 How to Run
+
+1. Install dependencies:
+
+
+npm install
+
+
+2. Start server:
+
+
+node server.js
+
+
+3. Open browser:
+
+
+http://localhost:3000
